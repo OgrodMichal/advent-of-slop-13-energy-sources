@@ -2,40 +2,35 @@ import './style.css';
 import { BREEDS, TANK, drawTank, type Breed } from './dog';
 import { BPM, Music } from './music';
 
-// Everything on this page that needs power, mains or personal. W stands for woofs.
+// Everything in a day that takes personal energy. W stands for woofs.
 interface Load {
   id: string;
   emoji: string;
   label: string;
   watts: number;
-  kind: 'grid' | 'self';
 }
 
 const LOADS: readonly Load[] = [
-  { id: 'bulb', emoji: '💡', label: 'Light bulb', watts: 60, kind: 'grid' },
-  { id: 'tree', emoji: '🎄', label: 'Christmas tree', watts: 80, kind: 'grid' },
-  { id: 'laptop', emoji: '💻', label: 'Laptop', watts: 90, kind: 'grid' },
-  { id: 'synth', emoji: '🎹', label: 'Synthesizer', watts: 90, kind: 'grid' },
-  { id: 'disco', emoji: '🪩', label: 'Disco ball', watts: 100, kind: 'grid' },
-  { id: 'tv', emoji: '📺', label: 'Television', watts: 110, kind: 'grid' },
-  { id: 'coffee', emoji: '☕', label: 'Coffee machine', watts: 120, kind: 'grid' },
-  { id: 'arcade', emoji: '🕹️', label: 'Arcade cabinet', watts: 130, kind: 'grid' },
-  { id: 'fridge', emoji: '🧊', label: 'Fridge', watts: 150, kind: 'grid' },
-  { id: 'kettle', emoji: '🫖', label: 'Kettle', watts: 200, kind: 'grid' },
-  { id: 'car', emoji: '🚗', label: 'Electric car', watts: 400, kind: 'grid' },
-  { id: 'gpu', emoji: '🤖', label: 'AI slop GPU', watts: 500, kind: 'grid' },
-  { id: 'talk', emoji: '💬', label: 'Small talk', watts: 90, kind: 'self' },
-  { id: 'walk', emoji: '🦮', label: 'Walking the dog', watts: 100, kind: 'self' },
-  { id: 'laundry', emoji: '🧺', label: 'Laundry', watts: 110, kind: 'self' },
-  { id: 'standup', emoji: '📅', label: 'Monday stand-up', watts: 120, kind: 'self' },
-  { id: 'party', emoji: '🎉', label: 'Office party', watts: 140, kind: 'self' },
-  { id: 'bed', emoji: '🛏️', label: 'Getting out of bed', watts: 150, kind: 'self' },
-  { id: 'focus', emoji: '🧠', label: 'Deep focus', watts: 160, kind: 'self' },
-  { id: 'inbox', emoji: '📧', label: 'Inbox zero', watts: 180, kind: 'self' },
-  { id: 'gym', emoji: '🏋️', label: 'Going to the gym', watts: 220, kind: 'self' },
-  { id: 'gifts', emoji: '🎁', label: 'Christmas shopping', watts: 250, kind: 'self' },
-  { id: 'taxes', emoji: '🧾', label: 'Doing taxes', watts: 280, kind: 'self' },
-  { id: 'toddler', emoji: '👶', label: 'Toddler bedtime', watts: 300, kind: 'self' },
+  { id: 'book', emoji: '📚', label: 'Reading a book', watts: 70 },
+  { id: 'shower', emoji: '🚿', label: 'Morning shower', watts: 80 },
+  { id: 'talk', emoji: '💬', label: 'Small talk', watts: 90 },
+  { id: 'walk', emoji: '🦮', label: 'Walking the dog', watts: 100 },
+  { id: 'call', emoji: '📞', label: 'Calling the dentist', watts: 110 },
+  { id: 'laundry', emoji: '🧺', label: 'Laundry', watts: 110 },
+  { id: 'standup', emoji: '📅', label: 'Monday stand-up', watts: 120 },
+  { id: 'vacuum', emoji: '🧹', label: 'Vacuuming', watts: 120 },
+  { id: 'dinner', emoji: '🍳', label: 'Cooking dinner', watts: 130 },
+  { id: 'tree', emoji: '🎄', label: 'Decorating the tree', watts: 130 },
+  { id: 'party', emoji: '🎉', label: 'Office party', watts: 140 },
+  { id: 'calm', emoji: '🧘', label: 'Staying calm', watts: 140 },
+  { id: 'bed', emoji: '🛏️', label: 'Getting out of bed', watts: 150 },
+  { id: 'focus', emoji: '🧠', label: 'Deep focus', watts: 160 },
+  { id: 'commute', emoji: '🚌', label: 'Commuting', watts: 170 },
+  { id: 'inbox', emoji: '📧', label: 'Inbox zero', watts: 180 },
+  { id: 'gym', emoji: '🏋️', label: 'Going to the gym', watts: 220 },
+  { id: 'gifts', emoji: '🎁', label: 'Christmas shopping', watts: 250 },
+  { id: 'taxes', emoji: '🧾', label: 'Doing taxes', watts: 280 },
+  { id: 'toddler', emoji: '👶', label: 'Toddler bedtime', watts: 300 },
 ];
 
 interface Plug {
@@ -68,26 +63,27 @@ const TAU = Math.PI * 2;
 const app = document.querySelector<HTMLElement>('#app');
 if (app === null) throw new Error('Missing #app in index.html');
 
-const chips = (kind: Load['kind']): string =>
-  LOADS.filter((l) => l.kind === kind)
-    .map((l) => `<button type="button" data-id="${l.id}" aria-pressed="false">${l.emoji} ${l.label}<small>${l.watts} W</small></button>`)
-    .join('');
+const toneOf = (load: Load): string => (LOADS.indexOf(load) % 2 === 0 ? CYAN : PINK);
+
+const chips = (): string =>
+  LOADS.map(
+    (l, i) => `<button type="button" data-id="${l.id}" data-tone="${i % 2}" aria-pressed="false">${l.emoji} ${l.label}<small>${l.watts} W</small></button>`,
+  ).join('');
 
 app.innerHTML = `
   <header>
     <h1>Dachshund Power</h1>
     <p id="hud" aria-live="polite"></p>
   </header>
-  <div id="stage"><canvas role="img" aria-label="Dachshunds walking on water treadmills, generating power for everything plugged in."></canvas></div>
-  <section id="panel" aria-label="Things that need power">
+  <div id="stage"><canvas role="img" aria-label="Dachshunds walking on water treadmills, generating the energy for everything in your day."></canvas></div>
+  <section id="panel" aria-label="Things that take your energy">
     <div class="row actions">
       <button type="button" id="sound" aria-pressed="false">▶ Play the song</button>
-      <button type="button" id="random">🎲 Plug in something</button>
+      <button type="button" id="random">🎲 Add something</button>
       <button type="button" id="all">⚡ Everything at once</button>
-      <button type="button" id="none">🔌 Unplug all</button>
+      <button type="button" id="none">🛋️ Cancel everything</button>
     </div>
-    <div class="row grid"><h2>Electricity</h2>${chips('grid')}</div>
-    <div class="row self"><h2>Personal energy</h2>${chips('self')}</div>
+    <div class="row chips">${chips()}</div>
   </section>`;
 
 const canvas = app.querySelector('canvas');
@@ -279,11 +275,11 @@ function update(dt: number): void {
 
   const plugSlots = fit(plugs.length, 10, 6, width - 20, horizon - 26, 128, 106, 1.05);
   plugs.forEach((plug, i) => settle(plug, plugSlots[i], ease));
-  const pupSlots = fit(pups.length, 6, horizon + 16, width - 12, height - horizon - 20, 244, 172, 1.5);
+  const pupSlots = fit(pups.length, 6, horizon + 16, width - 12, height - horizon - 20, 244, 186, 1.5);
   pups.forEach((pup, i) => {
     const slot = pupSlots[i];
     // The slot is the middle of the box; the tank's origin is its belt.
-    settle(pup, slot === undefined ? undefined : { x: slot.x, y: slot.y + 18 * slot.s, s: slot.s }, ease);
+    settle(pup, slot === undefined ? undefined : { x: slot.x, y: slot.y + 11 * slot.s, s: slot.s }, ease);
   });
 
   supply = 0;
@@ -295,7 +291,7 @@ function update(dt: number): void {
     plug.power += (target - plug.power) * Math.min(1, dt * 6);
   }
 
-  music.level = Math.min(5, Math.max(1, pups.filter((p) => !p.leaving).length));
+  music.level = Math.min(BREEDS.length, Math.max(1, pups.filter((p) => !p.leaving).length));
 }
 
 function settle(item: Plug | Pup, slot: Slot | undefined, ease: number): void {
@@ -411,7 +407,7 @@ function drawWires(beat: number): void {
   for (const plug of plugs) {
     left = Math.min(left, plug.x);
     right = Math.max(right, plug.x);
-    const colour = plug.load.kind === 'grid' ? CYAN : PINK;
+    const colour = toneOf(plug.load);
     c.strokeStyle = colour;
     c.shadowColor = colour;
     c.globalAlpha = plug.appear * (0.25 + 0.75 * plug.power);
@@ -444,7 +440,7 @@ function wrap(label: string): string[] {
 }
 
 function drawPlug(plug: Plug, beat: number, index: number): void {
-  const colour = plug.load.kind === 'grid' ? CYAN : PINK;
+  const colour = toneOf(plug.load);
   const frac = beat - Math.floor(beat);
   const waiting = plug.power < 0.5;
   c.save();
@@ -531,7 +527,7 @@ function paint(beat: number): void {
     c.fillStyle = 'rgba(255,255,255,0.85)';
     c.font = '600 15px system-ui, sans-serif';
     c.textAlign = 'center';
-    c.fillText('Nothing is plugged in. Frytka walks for the joy of it.', width / 2, horizon * 0.3);
+    c.fillText('A day with nothing in it. Lola walks for the joy of it.', width / 2, horizon * 0.3);
   }
   for (const pup of pups) drawPup(pup, beat);
   drawHud();
@@ -540,12 +536,11 @@ function paint(beat: number): void {
 new ResizeObserver(resize).observe(canvas.parentElement ?? canvas);
 resize();
 
-// One light bulb to start with. ?demo=N plugs in the first N things, for screenshots.
+// The day starts with getting out of bed. ?demo=N adds the first N things, for screenshots.
 const demo = Number(new URLSearchParams(location.search).get('demo') ?? 0);
 if (demo > 0) {
-  const half = LOADS.length / 2;
   for (let i = 0; i < Math.min(demo, LOADS.length); i++) {
-    const load = LOADS[i % 2 === 0 ? i / 2 : half + (i - 1) / 2];
+    const load = LOADS[i];
     if (load !== undefined) plugIn(load);
   }
   // Skip the entrances, so a screenshot shows everyone at work.
@@ -556,7 +551,7 @@ if (demo > 0) {
     startMusic();
   }
 } else {
-  const bulb = LOADS[0];
-  if (bulb !== undefined) plugIn(bulb);
+  const first = LOADS.find((l) => l.id === 'bed');
+  if (first !== undefined) plugIn(first);
 }
 requestAnimationFrame(frame);

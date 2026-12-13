@@ -29,7 +29,7 @@ const LEAD: readonly (readonly (readonly [number, number, number])[])[] = [
 ];
 
 export class Music {
-  /** 1 to 5: how many layers of the song play. More dachshunds, more song. */
+  /** 1 to 12: how many instruments play. Every dachshund brings one. */
   level = 1;
 
   private ctx: AudioContext | null = null;
@@ -66,7 +66,7 @@ export class Music {
     this.ctx = ctx;
 
     const out = ctx.createGain();
-    out.gain.value = this.isMuted ? 0 : 0.55;
+    out.gain.value = this.isMuted ? 0 : 0.5;
     const squeeze = ctx.createDynamicsCompressor();
     out.connect(squeeze).connect(ctx.destination);
     this.out = out;
@@ -96,7 +96,7 @@ export class Music {
   setMuted(muted: boolean): void {
     this.isMuted = muted;
     if (this.ctx !== null && this.out !== null) {
-      this.out.gain.setTargetAtTime(muted ? 0 : 0.55, this.ctx.currentTime, 0.03);
+      this.out.gain.setTargetAtTime(muted ? 0 : 0.5, this.ctx.currentTime, 0.03);
     }
   }
 
@@ -123,24 +123,36 @@ export class Music {
       const note = root + (s % 8 === 6 ? 12 : 0);
       this.voice('sawtooth', mtof(note), t, S16 * 1.7, s % 4 === 0 ? 0.2 : 0.3, 520, false);
     }
-    if (this.level >= 2) {
-      if (s === 4 || s === 12) this.snare(t);
-      if (s % 4 === 2) this.hat(t, 0.14, 0.09);
-      else if (s % 2 === 1) this.hat(t, 0.05, 0.03);
-    }
-    if (this.level >= 3) {
+    // One more instrument with every dachshund.
+    if (this.level >= 2 && s % 4 === 2) this.hat(t, 0.13, 0.08);
+    if (this.level >= 3 && (s === 4 || s === 12)) this.snare(t);
+    if (this.level >= 4) {
       const i = ARP[s] ?? 0;
       const note = (i === 3 ? (chord[0] ?? 57) + 12 : (chord[i] ?? 57)) + 12;
-      this.voice('square', mtof(note), t, S16 * 0.9, 0.055, 2600, true);
+      this.voice('square', mtof(note), t, S16 * 0.9, 0.05, 2600, true);
     }
-    if (this.level >= 4 && s === 0) {
+    if (this.level >= 5 && s === 0) {
       for (const note of chord) this.pad(mtof(note), t, S16 * 16);
     }
-    if (this.level >= 5) {
-      for (const [at, note, length] of LEAD[bar] ?? []) {
-        if (at === s) this.voice('sawtooth', mtof(note), t, S16 * length * 0.95, 0.1, 3200, true, true);
+    const lead = LEAD[bar] ?? [];
+    if (this.level >= 6) {
+      for (const [at, note, length] of lead) {
+        if (at === s) this.voice('sawtooth', mtof(note), t, S16 * length * 0.95, 0.09, 3200, true, true);
       }
     }
+    if (this.level >= 7 && s % 2 === 1) this.hat(t, 0.045, 0.03);
+    if (this.level >= 8 && s % 4 === 3) this.voice('sawtooth', mtof(root + 24), t, S16 * 0.8, 0.07, 1500, false);
+    if (this.level >= 9 && (s === 0 || s === 6 || s === 11)) {
+      const note = (chord[(s + bar) % 3] ?? 57) + 24;
+      this.voice('sine', mtof(note), t, S16 * 4, 0.06, 8000, true);
+    }
+    if (this.level >= 10 && bar % 4 === 3 && s >= 12) this.tom(t, 190 - (s - 12) * 28);
+    if (this.level >= 11) {
+      for (const [at, note, length] of lead) {
+        if (at === s) this.voice('square', mtof(note - 12), t, S16 * length * 0.9, 0.035, 1800, false);
+      }
+    }
+    if (this.level >= 12 && (s === 0 || s === 3 || s === 6 || s === 10 || s === 12)) this.cowbell(t);
   }
 
   private voice(
@@ -218,6 +230,25 @@ export class Music {
     osc.connect(gain).connect(this.out);
     osc.start(t);
     osc.stop(t + 0.35);
+  }
+
+  private tom(t: number, freq: number): void {
+    const ctx = this.ctx;
+    if (ctx === null || this.out === null) return;
+    const osc = ctx.createOscillator();
+    osc.frequency.setValueAtTime(freq, t);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.6, t + 0.18);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.4, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    osc.connect(gain).connect(this.out);
+    osc.start(t);
+    osc.stop(t + 0.25);
+  }
+
+  private cowbell(t: number): void {
+    this.voice('square', 540, t, 0.09, 0.035, 2400, false);
+    this.voice('square', 800, t, 0.09, 0.035, 2400, false);
   }
 
   private burst(t: number, dur: number, vol: number, type: BiquadFilterType, freq: number): void {

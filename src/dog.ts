@@ -7,6 +7,8 @@ export type Accessory = 'none' | 'shades' | 'headband' | 'santa' | 'scarf' | 'sw
 
 export interface Breed {
   name: string;
+  /** What this dog adds to the song. */
+  plays: string;
   kind: string;
   coat: string;
   ear: string;
@@ -26,18 +28,18 @@ const CYAN = '#3df2ff';
 const YELLOW = '#ffe66d';
 
 export const BREEDS: readonly Breed[] = [
-  { name: 'Frytka', kind: 'smooth red', coat: '#b5651d', ear: '#8a4513', hair: 'smooth', size: 1, watts: 150, acc: 'none', neon: CYAN },
-  { name: 'Kluska', kind: 'black & tan', coat: '#2a2430', ear: '#17131c', tan: '#c8843c', hair: 'smooth', size: 1, watts: 200, acc: 'shades', neon: PINK },
-  { name: 'Pączek', kind: 'long-haired cream', coat: '#f0d9a8', ear: '#d9b877', hair: 'long', size: 0.95, watts: 250, acc: 'headband', neon: YELLOW },
-  { name: 'Pyza', kind: 'miniature chocolate', coat: '#6b3d25', ear: '#4a2512', tan: '#b97a45', hair: 'smooth', size: 0.76, watts: 300, acc: 'bow', neon: CYAN },
-  { name: 'Bigos', kind: 'wire-haired', coat: '#8b7458', ear: '#6b5640', hair: 'wire', size: 1, watts: 300, acc: 'scarf', neon: PINK },
-  { name: 'Żurek', kind: 'silver dapple', coat: '#a3acb6', ear: '#4a4a55', spots: '#34343e', hair: 'smooth', size: 0.95, watts: 350, acc: 'shades', neon: YELLOW },
-  { name: 'Kabanos', kind: 'long-haired red', coat: '#a9521a', ear: '#7c3a10', hair: 'long', size: 1.04, watts: 400, acc: 'santa', neon: CYAN },
-  { name: 'Kopytko', kind: 'miniature isabella', coat: '#b79a86', ear: '#96796a', hair: 'smooth', size: 0.78, watts: 400, acc: 'sweater', neon: PINK },
-  { name: 'Pierogi', kind: 'piebald', coat: '#f7f3ea', ear: '#7a3e10', spots: '#7a3e10', hair: 'smooth', size: 0.97, watts: 450, acc: 'headband', neon: YELLOW },
-  { name: 'Sernik', kind: 'long-haired black', coat: '#2b2533', ear: '#1a1520', tan: '#d09a55', hair: 'long', size: 1, watts: 500, acc: 'crown', neon: CYAN },
-  { name: 'Makowiec', kind: 'wire chocolate dapple', coat: '#70452c', ear: '#472914', spots: '#3a2010', hair: 'wire', size: 0.9, watts: 550, acc: 'santa', neon: PINK },
-  { name: 'Ogórek', kind: 'miniature cream', coat: '#f3deb0', ear: '#d6b36c', hair: 'smooth', size: 0.74, watts: 600, acc: 'shades', neon: YELLOW },
+  { name: 'Lola', plays: 'kick & bass', kind: 'smooth red', coat: '#b5651d', ear: '#8a4513', hair: 'smooth', size: 1, watts: 150, acc: 'none', neon: CYAN },
+  { name: 'Kluska', plays: 'hi-hats', kind: 'black & tan', coat: '#2a2430', ear: '#17131c', tan: '#c8843c', hair: 'smooth', size: 1, watts: 170, acc: 'shades', neon: PINK },
+  { name: 'Pączek', plays: 'snare', kind: 'long-haired cream', coat: '#f0d9a8', ear: '#d9b877', hair: 'long', size: 0.95, watts: 190, acc: 'headband', neon: YELLOW },
+  { name: 'Pyza', plays: 'arpeggio', kind: 'miniature chocolate', coat: '#6b3d25', ear: '#4a2512', tan: '#b97a45', hair: 'smooth', size: 0.76, watts: 210, acc: 'bow', neon: CYAN },
+  { name: 'Bigos', plays: 'pads', kind: 'wire-haired', coat: '#8b7458', ear: '#6b5640', hair: 'wire', size: 1, watts: 230, acc: 'scarf', neon: PINK },
+  { name: 'Żurek', plays: 'lead synth', kind: 'silver dapple', coat: '#a3acb6', ear: '#4a4a55', spots: '#34343e', hair: 'smooth', size: 0.95, watts: 250, acc: 'shades', neon: YELLOW },
+  { name: 'Kabanos', plays: 'shaker', kind: 'long-haired red', coat: '#a9521a', ear: '#7c3a10', hair: 'long', size: 1.04, watts: 260, acc: 'santa', neon: CYAN },
+  { name: 'Kopytko', plays: 'octave bass', kind: 'miniature isabella', coat: '#b79a86', ear: '#96796a', hair: 'smooth', size: 0.78, watts: 270, acc: 'sweater', neon: PINK },
+  { name: 'Pierogi', plays: 'bells', kind: 'piebald', coat: '#f7f3ea', ear: '#7a3e10', spots: '#7a3e10', hair: 'smooth', size: 0.97, watts: 290, acc: 'headband', neon: YELLOW },
+  { name: 'Sernik', plays: 'tom fills', kind: 'long-haired black', coat: '#2b2533', ear: '#1a1520', tan: '#d09a55', hair: 'long', size: 1, watts: 320, acc: 'crown', neon: CYAN },
+  { name: 'Makowiec', plays: 'second synth', kind: 'wire chocolate dapple', coat: '#70452c', ear: '#472914', spots: '#3a2010', hair: 'wire', size: 0.9, watts: 340, acc: 'santa', neon: PINK },
+  { name: 'Ogórek', plays: 'cowbell', kind: 'miniature cream', coat: '#f3deb0', ear: '#d6b36c', hair: 'smooth', size: 0.74, watts: 380, acc: 'shades', neon: YELLOW },
 ];
 
 function shade(hex: string, f: number): string {
@@ -436,4 +438,7 @@ export function drawTank(c: Ctx, b: Breed, beat: number, seed: number, singing: 
   c.fillStyle = 'rgba(235,215,255,0.8)';
   c.font = '11px system-ui, sans-serif';
   c.fillText(`${b.kind} · ${b.watts} W`, 0, 58);
+  c.fillStyle = b.neon;
+  c.font = '600 11px system-ui, sans-serif';
+  c.fillText(`♪ ${b.plays}`, 0, 73);
 }
