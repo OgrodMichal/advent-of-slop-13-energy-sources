@@ -1,8 +1,8 @@
 import './style.css';
-import { BREEDS, TANK, drawTank, type Breed } from './dog';
+import { BREEDS, drawTank, type Breed } from './dog';
 import { BPM, Music } from './music';
 
-// Everything in a day that takes personal energy. W stands for woofs.
+// A day, in order, small things first: everything in it takes personal energy. W stands for woofs.
 interface Load {
   id: string;
   emoji: string;
@@ -11,26 +11,26 @@ interface Load {
 }
 
 const LOADS: readonly Load[] = [
-  { id: 'book', emoji: '📚', label: 'Reading a book', watts: 70 },
-  { id: 'shower', emoji: '🚿', label: 'Morning shower', watts: 80 },
-  { id: 'talk', emoji: '💬', label: 'Small talk', watts: 90 },
-  { id: 'walk', emoji: '🦮', label: 'Walking the dog', watts: 100 },
-  { id: 'call', emoji: '📞', label: 'Calling the dentist', watts: 110 },
-  { id: 'laundry', emoji: '🧺', label: 'Laundry', watts: 110 },
+  { id: 'bed', emoji: '🛏️', label: 'Getting out of bed', watts: 60 },
+  { id: 'shower', emoji: '🚿', label: 'Taking a shower', watts: 70 },
+  { id: 'breakfast', emoji: '🍳', label: 'Making breakfast', watts: 80 },
+  { id: 'walk', emoji: '🦮', label: 'Walking the dog', watts: 90 },
+  { id: 'commute', emoji: '🚌', label: 'Commuting', watts: 110 },
   { id: 'standup', emoji: '📅', label: 'Monday stand-up', watts: 120 },
-  { id: 'vacuum', emoji: '🧹', label: 'Vacuuming', watts: 120 },
-  { id: 'dinner', emoji: '🍳', label: 'Cooking dinner', watts: 130 },
-  { id: 'tree', emoji: '🎄', label: 'Decorating the tree', watts: 130 },
-  { id: 'party', emoji: '🎉', label: 'Office party', watts: 140 },
-  { id: 'calm', emoji: '🧘', label: 'Staying calm', watts: 140 },
-  { id: 'bed', emoji: '🛏️', label: 'Getting out of bed', watts: 150 },
+  { id: 'inbox', emoji: '📧', label: 'Inbox zero', watts: 130 },
+  { id: 'talk', emoji: '💬', label: 'Small talk', watts: 100 },
   { id: 'focus', emoji: '🧠', label: 'Deep focus', watts: 160 },
-  { id: 'commute', emoji: '🚌', label: 'Commuting', watts: 170 },
-  { id: 'inbox', emoji: '📧', label: 'Inbox zero', watts: 180 },
-  { id: 'gym', emoji: '🏋️', label: 'Going to the gym', watts: 220 },
-  { id: 'gifts', emoji: '🎁', label: 'Christmas shopping', watts: 250 },
-  { id: 'taxes', emoji: '🧾', label: 'Doing taxes', watts: 280 },
+  { id: 'call', emoji: '📞', label: 'Calling the dentist', watts: 120 },
+  { id: 'gym', emoji: '🏋️', label: 'Going to the gym', watts: 200 },
+  { id: 'dinner', emoji: '🍲', label: 'Cooking dinner', watts: 140 },
+  { id: 'laundry', emoji: '🧺', label: 'Laundry', watts: 120 },
+  { id: 'vacuum', emoji: '🧹', label: 'Vacuuming', watts: 130 },
+  { id: 'taxes', emoji: '🧾', label: 'Doing taxes', watts: 260 },
+  { id: 'gifts', emoji: '🎁', label: 'Christmas shopping', watts: 240 },
+  { id: 'tree', emoji: '🎄', label: 'Decorating the tree', watts: 150 },
+  { id: 'party', emoji: '🎉', label: 'Office party', watts: 170 },
   { id: 'toddler', emoji: '👶', label: 'Toddler bedtime', watts: 300 },
+  { id: 'calm', emoji: '🧘', label: 'Staying calm', watts: 200 },
 ];
 
 interface Plug {
@@ -63,34 +63,27 @@ const TAU = Math.PI * 2;
 const app = document.querySelector<HTMLElement>('#app');
 if (app === null) throw new Error('Missing #app in index.html');
 
-const toneOf = (load: Load): string => (LOADS.indexOf(load) % 2 === 0 ? CYAN : PINK);
-
-const chips = (): string =>
-  LOADS.map(
-    (l, i) => `<button type="button" data-id="${l.id}" data-tone="${i % 2}" aria-pressed="false">${l.emoji} ${l.label}<small>${l.watts} W</small></button>`,
-  ).join('');
-
 app.innerHTML = `
   <header>
     <h1>Dachshund Power</h1>
     <p id="hud" aria-live="polite"></p>
   </header>
   <div id="stage"><canvas role="img" aria-label="Dachshunds walking on water treadmills, generating the energy for everything in your day."></canvas></div>
-  <section id="panel" aria-label="Things that take your energy">
-    <div class="row actions">
-      <button type="button" id="sound" aria-pressed="false">▶ Play the song</button>
-      <button type="button" id="random">🎲 Add something</button>
-      <button type="button" id="all">⚡ Everything at once</button>
-      <button type="button" id="none">🛋️ Cancel everything</button>
-    </div>
-    <div class="row chips">${chips()}</div>
+  <section id="panel" aria-label="Your day">
+    <button type="button" id="add" class="primary"></button>
+    <button type="button" id="remove">− Take one away</button>
+    <button type="button" id="sound" aria-label="Mute the song" aria-pressed="false">🔊</button>
   </section>`;
 
 const canvas = app.querySelector('canvas');
 const hud = app.querySelector<HTMLElement>('#hud');
+const addButton = app.querySelector<HTMLButtonElement>('#add');
+const removeButton = app.querySelector<HTMLButtonElement>('#remove');
 const soundButton = app.querySelector<HTMLButtonElement>('#sound');
 const context = canvas?.getContext('2d') ?? null;
-if (canvas === null || hud === null || soundButton === null || context === null) throw new Error('Could not set up the page');
+if (canvas === null || hud === null || addButton === null || removeButton === null || soundButton === null || context === null) {
+  throw new Error('Could not set up the page');
+}
 const c: CanvasRenderingContext2D = context;
 
 const music = new Music();
@@ -100,82 +93,52 @@ let width = 0;
 let height = 0;
 let horizon = 0;
 let spawnIn = 0;
-let userMuted = false;
-let soundStarted = false;
+let muted = false;
 
-// ---- what is plugged in ----
+// ---- the day: things are added in order, and taken away from the end ----
 
-function plugIn(load: Load): void {
+const active = (): Plug[] => plugs.filter((p) => !p.leaving);
+
+function addNext(): void {
+  const load = LOADS[active().length];
+  if (load === undefined) return;
   const existing = plugs.find((p) => p.load.id === load.id);
   if (existing !== undefined) existing.leaving = false;
   else plugs.push({ load, x: 0, y: 0, s: 1, appear: 0, leaving: false, power: 0, placed: false });
-  syncChips();
+  syncButtons();
 }
 
-function unplug(id: string): void {
-  const plug = plugs.find((p) => p.load.id === id);
-  if (plug !== undefined) plug.leaving = true;
-  syncChips();
+function removeLast(): void {
+  const last = active().at(-1);
+  if (last !== undefined) last.leaving = true;
+  syncButtons();
 }
 
-function isOn(id: string): boolean {
-  return plugs.some((p) => p.load.id === id && !p.leaving);
-}
-
-function syncChips(): void {
-  for (const button of app?.querySelectorAll<HTMLButtonElement>('button[data-id]') ?? []) {
-    button.setAttribute('aria-pressed', String(isOn(button.dataset['id'] ?? '')));
+function syncButtons(): void {
+  const count = active().length;
+  const next = LOADS[count];
+  if (addButton !== null) {
+    addButton.disabled = next === undefined;
+    addButton.textContent = next === undefined ? 'That is the whole day' : `+ ${next.emoji} ${next.label}`;
+  }
+  if (removeButton !== null) removeButton.disabled = count === 0;
+  if (soundButton !== null) {
+    soundButton.textContent = muted ? '🔇' : '🔊';
+    soundButton.setAttribute('aria-pressed', String(muted));
   }
 }
 
-function startMusic(): void {
-  if (userMuted) return;
-  music.start();
-  music.setMuted(false);
-  syncSound();
-}
-
-function syncSound(): void {
-  const on = soundStarted && !userMuted;
-  soundButton?.setAttribute('aria-pressed', String(on));
-  if (soundButton !== null) soundButton.textContent = on ? '🔊 Song on' : '▶ Play the song';
-}
-
+// The song plays whenever a dachshund is walking. A browser lets it start only from a click, so every click starts it.
 app.addEventListener('click', (event) => {
   const button = (event.target as Element).closest('button');
   if (button === null) return;
-  if (button.id === 'sound') {
-    if (soundStarted && !userMuted) {
-      userMuted = true;
-      music.setMuted(true);
-    } else {
-      userMuted = false;
-      soundStarted = true;
-      startMusic();
-    }
-    syncSound();
-    return;
-  }
-  // Any other button is a click too, so the song may start with it.
-  if (!soundStarted && !userMuted) {
-    soundStarted = true;
-    startMusic();
-  }
-  const id = button.dataset['id'];
-  if (id !== undefined) {
-    const load = LOADS.find((l) => l.id === id);
-    if (load === undefined) return;
-    if (isOn(id)) unplug(id);
-    else plugIn(load);
-  } else if (button.id === 'random') {
-    const off = LOADS.filter((l) => !isOn(l.id));
-    const pick = off[Math.floor(Math.random() * off.length)];
-    if (pick !== undefined) plugIn(pick);
-  } else if (button.id === 'all') {
-    for (const load of LOADS) plugIn(load);
-  } else if (button.id === 'none') {
-    for (const plug of plugs) plug.leaving = true;
-    syncChips();
+  music.start();
+  if (button.id === 'add') addNext();
+  else if (button.id === 'remove') removeLast();
+  else if (button.id === 'sound') {
+    muted = !muted;
+    music.setMuted(muted);
+    syncButtons();
   }
 });
 
@@ -238,9 +201,9 @@ function update(dt: number): void {
   demand = 0;
   for (const plug of plugs) if (!plug.leaving) demand += plug.load.watts;
 
-  let needed = BREEDS.length;
+  let needed = demand === 0 ? 0 : BREEDS.length;
   let total = 0;
-  for (let i = 0; i < BREEDS.length; i++) {
+  for (let i = 0; i < BREEDS.length && demand > 0; i++) {
     total += BREEDS[i]?.watts ?? 0;
     if (total >= demand) {
       needed = i + 1;
@@ -291,7 +254,7 @@ function update(dt: number): void {
     plug.power += (target - plug.power) * Math.min(1, dt * 6);
   }
 
-  music.level = Math.min(BREEDS.length, Math.max(1, pups.filter((p) => !p.leaving).length));
+  music.level = Math.min(BREEDS.length, pups.filter((p) => !p.leaving).length);
 }
 
 function settle(item: Plug | Pup, slot: Slot | undefined, ease: number): void {
@@ -378,7 +341,6 @@ function drawBackdrop(beat: number): void {
 }
 
 function drawWires(beat: number): void {
-  if (pups.length === 0) return;
   let left = width / 2;
   let right = width / 2;
   c.save();
@@ -407,9 +369,8 @@ function drawWires(beat: number): void {
   for (const plug of plugs) {
     left = Math.min(left, plug.x);
     right = Math.max(right, plug.x);
-    const colour = toneOf(plug.load);
-    c.strokeStyle = colour;
-    c.shadowColor = colour;
+    c.strokeStyle = PINK;
+    c.shadowColor = PINK;
     c.globalAlpha = plug.appear * (0.25 + 0.75 * plug.power);
     c.beginPath();
     c.moveTo(plug.x, horizon);
@@ -419,10 +380,14 @@ function drawWires(beat: number): void {
 
   c.globalAlpha = 1;
   c.setLineDash([]);
-  c.strokeStyle = YELLOW;
-  c.shadowColor = YELLOW;
-  c.shadowBlur = 14;
-  c.lineWidth = 4;
+  if (right - left < 1) {
+    c.restore();
+    return;
+  }
+  c.strokeStyle = CYAN;
+  c.shadowColor = CYAN;
+  c.shadowBlur = 12;
+  c.lineWidth = 3;
   c.beginPath();
   c.moveTo(left, horizon);
   c.lineTo(right, horizon);
@@ -440,7 +405,7 @@ function wrap(label: string): string[] {
 }
 
 function drawPlug(plug: Plug, beat: number, index: number): void {
-  const colour = toneOf(plug.load);
+  const colour = PINK;
   const frac = beat - Math.floor(beat);
   const waiting = plug.power < 0.5;
   c.save();
@@ -481,16 +446,24 @@ function drawPlug(plug: Plug, beat: number, index: number): void {
 }
 
 function drawPup(pup: Pup, beat: number): void {
+  // The first treadmill is always there: Lola walks on and off it. The others arrive with their dog.
+  const first = pup.seed === 0;
   c.save();
-  c.translate(pup.x, pup.y + (1 - pup.appear) * 30 * pup.s);
+  c.translate(pup.x, pup.y + (first ? 0 : (1 - pup.appear) * 30 * pup.s));
   c.scale(pup.s, pup.s);
-  c.globalAlpha = pup.appear;
-  drawTank(c, pup.breed, beat, pup.seed, music.playing);
-  // The dynamo on the right roller.
-  c.fillStyle = YELLOW;
-  c.font = '14px system-ui, sans-serif';
-  c.textAlign = 'center';
-  c.fillText('⚡', 108, -TANK.bottom + 14);
+  c.globalAlpha = first ? 1 : pup.appear;
+  drawTank(c, pup.breed, beat, pup.seed, music.playing, first ? pup.appear : 1);
+  c.restore();
+}
+
+function drawEmptyTreadmill(beat: number): void {
+  const lola = BREEDS[0];
+  const slot = fit(1, 6, horizon + 16, width - 12, height - horizon - 20, 244, 186, 1.5)[0];
+  if (lola === undefined || slot === undefined) return;
+  c.save();
+  c.translate(slot.x, slot.y + 11 * slot.s);
+  c.scale(slot.s, slot.s);
+  drawTank(c, lola, beat, 0, false, 0);
   c.restore();
 }
 
@@ -499,9 +472,8 @@ function drawHud(): void {
   const working = pups.filter((p) => !p.leaving).length;
   const short = supply < demand;
   const text =
-    `<span>Demand <b>${demand.toLocaleString('en')} W</b></span>` +
-    `<span class="${short ? 'short' : ''}">Supply <b>${supply.toLocaleString('en')} W</b></span>` +
-    `<span><b>${working}</b> ${working === 1 ? 'dachshund' : 'dachshunds'} at ${BPM} BPM</span>` +
+    `<span>Your day takes <b>${demand.toLocaleString('en')} W</b></span>` +
+    `<span class="${short ? 'short' : ''}">${working} ${working === 1 ? 'dachshund makes' : 'dachshunds make'} <b>${supply.toLocaleString('en')} W</b></span>` +
     `<span>W = woofs</span>`;
   if (text !== hudText && hud !== null) {
     hud.innerHTML = text;
@@ -523,12 +495,7 @@ function paint(beat: number): void {
   drawBackdrop(beat);
   drawWires(beat);
   plugs.forEach((plug, i) => drawPlug(plug, beat, i));
-  if (plugs.length === 0) {
-    c.fillStyle = 'rgba(255,255,255,0.85)';
-    c.font = '600 15px system-ui, sans-serif';
-    c.textAlign = 'center';
-    c.fillText('A day with nothing in it. Lola walks for the joy of it.', width / 2, horizon * 0.3);
-  }
+  if (pups.length === 0) drawEmptyTreadmill(beat);
   for (const pup of pups) drawPup(pup, beat);
   drawHud();
 }
@@ -536,22 +503,14 @@ function paint(beat: number): void {
 new ResizeObserver(resize).observe(canvas.parentElement ?? canvas);
 resize();
 
-// The day starts with getting out of bed. ?demo=N adds the first N things, for screenshots.
+// The day starts empty and silent. ?demo=N adds the first N things, for screenshots.
 const demo = Number(new URLSearchParams(location.search).get('demo') ?? 0);
 if (demo > 0) {
-  for (let i = 0; i < Math.min(demo, LOADS.length); i++) {
-    const load = LOADS[i];
-    if (load !== undefined) plugIn(load);
-  }
+  for (let i = 0; i < demo; i++) addNext();
   // Skip the entrances, so a screenshot shows everyone at work.
   for (let i = 0; i < 300; i++) update(0.05);
   // ?song=1 also tries to start the song; a browser only allows that where autoplay is allowed.
-  if (new URLSearchParams(location.search).get('song') === '1') {
-    soundStarted = true;
-    startMusic();
-  }
-} else {
-  const first = LOADS.find((l) => l.id === 'bed');
-  if (first !== undefined) plugIn(first);
+  if (new URLSearchParams(location.search).get('song') === '1') music.start();
 }
+syncButtons();
 requestAnimationFrame(frame);

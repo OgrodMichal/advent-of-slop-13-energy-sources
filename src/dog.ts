@@ -29,17 +29,17 @@ const YELLOW = '#ffe66d';
 
 export const BREEDS: readonly Breed[] = [
   { name: 'Lola', plays: 'kick & bass', kind: 'smooth red', coat: '#b5651d', ear: '#8a4513', hair: 'smooth', size: 1, watts: 150, acc: 'none', neon: CYAN },
-  { name: 'Kluska', plays: 'hi-hats', kind: 'black & tan', coat: '#2a2430', ear: '#17131c', tan: '#c8843c', hair: 'smooth', size: 1, watts: 170, acc: 'shades', neon: PINK },
-  { name: 'Pączek', plays: 'snare', kind: 'long-haired cream', coat: '#f0d9a8', ear: '#d9b877', hair: 'long', size: 0.95, watts: 190, acc: 'headband', neon: YELLOW },
+  { name: 'Kluska', plays: 'hi-hats', kind: 'black & tan', coat: '#2a2430', ear: '#17131c', tan: '#c8843c', hair: 'smooth', size: 1, watts: 170, acc: 'shades', neon: CYAN },
+  { name: 'Pączek', plays: 'snare', kind: 'long-haired cream', coat: '#f0d9a8', ear: '#d9b877', hair: 'long', size: 0.95, watts: 190, acc: 'headband', neon: CYAN },
   { name: 'Pyza', plays: 'arpeggio', kind: 'miniature chocolate', coat: '#6b3d25', ear: '#4a2512', tan: '#b97a45', hair: 'smooth', size: 0.76, watts: 210, acc: 'bow', neon: CYAN },
-  { name: 'Bigos', plays: 'pads', kind: 'wire-haired', coat: '#8b7458', ear: '#6b5640', hair: 'wire', size: 1, watts: 230, acc: 'scarf', neon: PINK },
-  { name: 'Żurek', plays: 'lead synth', kind: 'silver dapple', coat: '#a3acb6', ear: '#4a4a55', spots: '#34343e', hair: 'smooth', size: 0.95, watts: 250, acc: 'shades', neon: YELLOW },
+  { name: 'Bigos', plays: 'pads', kind: 'wire-haired', coat: '#8b7458', ear: '#6b5640', hair: 'wire', size: 1, watts: 230, acc: 'scarf', neon: CYAN },
+  { name: 'Żurek', plays: 'lead synth', kind: 'silver dapple', coat: '#a3acb6', ear: '#4a4a55', spots: '#34343e', hair: 'smooth', size: 0.95, watts: 250, acc: 'shades', neon: CYAN },
   { name: 'Kabanos', plays: 'shaker', kind: 'long-haired red', coat: '#a9521a', ear: '#7c3a10', hair: 'long', size: 1.04, watts: 260, acc: 'santa', neon: CYAN },
-  { name: 'Kopytko', plays: 'octave bass', kind: 'miniature isabella', coat: '#b79a86', ear: '#96796a', hair: 'smooth', size: 0.78, watts: 270, acc: 'sweater', neon: PINK },
-  { name: 'Pierogi', plays: 'bells', kind: 'piebald', coat: '#f7f3ea', ear: '#7a3e10', spots: '#7a3e10', hair: 'smooth', size: 0.97, watts: 290, acc: 'headband', neon: YELLOW },
+  { name: 'Kopytko', plays: 'octave bass', kind: 'miniature isabella', coat: '#b79a86', ear: '#96796a', hair: 'smooth', size: 0.78, watts: 270, acc: 'sweater', neon: CYAN },
+  { name: 'Pierogi', plays: 'bells', kind: 'piebald', coat: '#f7f3ea', ear: '#7a3e10', spots: '#7a3e10', hair: 'smooth', size: 0.97, watts: 290, acc: 'headband', neon: CYAN },
   { name: 'Sernik', plays: 'tom fills', kind: 'long-haired black', coat: '#2b2533', ear: '#1a1520', tan: '#d09a55', hair: 'long', size: 1, watts: 320, acc: 'crown', neon: CYAN },
-  { name: 'Makowiec', plays: 'second synth', kind: 'wire chocolate dapple', coat: '#70452c', ear: '#472914', spots: '#3a2010', hair: 'wire', size: 0.9, watts: 340, acc: 'santa', neon: PINK },
-  { name: 'Ogórek', plays: 'cowbell', kind: 'miniature cream', coat: '#f3deb0', ear: '#d6b36c', hair: 'smooth', size: 0.74, watts: 380, acc: 'shades', neon: YELLOW },
+  { name: 'Makowiec', plays: 'second synth', kind: 'wire chocolate dapple', coat: '#70452c', ear: '#472914', spots: '#3a2010', hair: 'wire', size: 0.9, watts: 340, acc: 'santa', neon: CYAN },
+  { name: 'Ogórek', plays: 'cowbell', kind: 'miniature cream', coat: '#f3deb0', ear: '#d6b36c', hair: 'smooth', size: 0.74, watts: 380, acc: 'shades', neon: CYAN },
 ];
 
 function shade(hex: string, f: number): string {
@@ -320,8 +320,11 @@ export function drawDog(c: Ctx, b: Breed, beat: number, seed: number): void {
 export const TANK = { halfWidth: 95, top: -95, bottom: 24 } as const;
 
 /** Origin: the middle of the top of the belt, where the paws land. */
-export function drawTank(c: Ctx, b: Breed, beat: number, seed: number, singing: boolean): void {
+export function drawTank(c: Ctx, b: Breed, beat: number, seed: number, singing: boolean, dog: number): void {
+  // dog: 0 for an empty treadmill, 1 with the dachshund fully there.
   const frac = beat - Math.floor(beat);
+  const base = c.globalAlpha;
+  const run = dog > 0 ? beat : 0;
 
   c.fillStyle = 'rgba(24,10,58,0.82)';
   c.beginPath();
@@ -337,7 +340,7 @@ export function drawTank(c: Ctx, b: Breed, beat: number, seed: number, singing: 
   c.clip();
   c.strokeStyle = '#6a58a0';
   c.lineWidth = 2;
-  const offset = (beat * 18 * b.size) % 12;
+  const offset = (run * 18 * b.size) % 12;
   for (let x = -98; x < 110; x += 12) line(c, x - offset + 4, 1, x - offset, 12);
   c.restore();
   for (const x of [-79.5, 79.5]) {
@@ -345,16 +348,19 @@ export function drawTank(c: Ctx, b: Breed, beat: number, seed: number, singing: 
     c.beginPath();
     c.arc(x, 6.5, 5, 0, TAU);
     c.fill();
-    const a = -beat * 18 * b.size / 5;
+    const a = (-run * 18 * b.size) / 5;
     c.strokeStyle = '#1b1230';
     c.lineWidth = 1.5;
     line(c, x - 4 * Math.cos(a), 6.5 - 4 * Math.sin(a), x + 4 * Math.cos(a), 6.5 + 4 * Math.sin(a));
   }
 
-  c.save();
-  c.translate(-8, 0);
-  drawDog(c, b, beat, seed);
-  c.restore();
+  if (dog > 0) {
+    c.save();
+    c.globalAlpha = base * dog;
+    c.translate(-8, 0);
+    drawDog(c, b, beat, seed);
+    c.restore();
+  }
 
   // Water up to the belly.
   c.save();
@@ -391,7 +397,7 @@ export function drawTank(c: Ctx, b: Breed, beat: number, seed: number, singing: 
     c.fill();
   }
   // A splash on every step.
-  c.fillStyle = `rgba(220,250,255,${(1 - frac) * 0.9})`;
+  c.fillStyle = `rgba(220,250,255,${(1 - frac) * 0.9 * dog})`;
   for (const px of [44 * b.size - 8, -46 * b.size - 8]) {
     for (const side of [-1, 1]) {
       c.beginPath();
@@ -421,17 +427,24 @@ export function drawTank(c: Ctx, b: Breed, beat: number, seed: number, singing: 
   line(c, -84, -84, -70, -70);
   line(c, -84, -72, -78, -66);
 
-  if (singing) {
+  if (singing && dog > 0.5) {
     const cycle = (beat / 2 + seed * 0.37) % 1;
-    c.globalAlpha = 1 - cycle;
+    c.globalAlpha = base * (1 - cycle);
     c.fillStyle = b.neon;
     c.font = '700 18px system-ui, sans-serif';
     c.textAlign = 'center';
     c.fillText(seed % 2 === 0 ? '♪' : '♫', 66 + 6 * Math.sin(beat * 2 + seed), -100 - 26 * cycle);
-    c.globalAlpha = 1;
+    c.globalAlpha = base;
   }
 
   c.textAlign = 'center';
+  if (dog < 0.05) {
+    c.fillStyle = 'rgba(235,215,255,0.8)';
+    c.font = '12px system-ui, sans-serif';
+    c.fillText('An empty treadmill. Nothing to power yet.', 0, 46);
+    return;
+  }
+  c.globalAlpha = base * dog;
   c.fillStyle = '#fff';
   c.font = '700 14px system-ui, sans-serif';
   c.fillText(b.name, 0, 43);
@@ -441,4 +454,5 @@ export function drawTank(c: Ctx, b: Breed, beat: number, seed: number, singing: 
   c.fillStyle = b.neon;
   c.font = '600 11px system-ui, sans-serif';
   c.fillText(`♪ ${b.plays}`, 0, 73);
+  c.globalAlpha = base;
 }

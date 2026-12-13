@@ -29,7 +29,7 @@ const LEAD: readonly (readonly (readonly [number, number, number])[])[] = [
 ];
 
 export class Music {
-  /** 1 to 12: how many instruments play. Every dachshund brings one. */
+  /** 0 to 12: how many instruments play. Every dachshund brings one; with none, it is silent. */
   level = 1;
 
   private ctx: AudioContext | null = null;
@@ -41,7 +41,7 @@ export class Music {
   private isMuted = false;
 
   get playing(): boolean {
-    return this.ctx !== null && this.ctx.state === 'running' && !this.isMuted;
+    return this.ctx !== null && this.ctx.state === 'running' && !this.isMuted && this.level > 0;
   }
 
   get muted(): boolean {
@@ -113,6 +113,8 @@ export class Music {
   }
 
   private schedule(step: number, t: number): void {
+    // No dachshund, no song.
+    if (this.level < 1) return;
     const s = step % 16;
     const bar = Math.floor(step / 16) % 8;
     const chord = CHORDS[bar % 4] ?? [57, 60, 64];

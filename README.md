@@ -3,8 +3,9 @@
 Day 13 of [Advent of AI Slop](https://advent-of-slop.quesma.com), "Energy sources": where do you get your energy
 from? Visualize it!
 
-Here, all of it comes from Lola, a dachshund walking on a water treadmill in step with a synthwave song. Add the
-things in a day that take personal energy (getting out of bed, small talk, doing taxes) and more dachshunds of
+Here, all of it comes from dachshunds walking on water treadmills in step with a synthwave song. The day starts
+empty and silent, with one empty treadmill. Add the first small thing, getting out of bed, and Lola walks on and
+the song starts. Keep adding (a shower, breakfast, and on to taxes and toddler bedtime) and more dachshunds of
 more kinds turn up to cover the demand. Every dachshund brings one instrument, so the song grows from kick and
 bass with Lola alone to twelve parts with all twelve dogs. W stands for woofs.
 
