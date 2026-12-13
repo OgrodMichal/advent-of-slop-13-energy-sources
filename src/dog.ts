@@ -29,17 +29,17 @@ const YELLOW = '#ffe66d';
 
 export const BREEDS: readonly Breed[] = [
   { name: 'Lola', plays: 'kick & bass', kind: 'smooth red', coat: '#b5651d', ear: '#8a4513', hair: 'smooth', size: 1, watts: 150, acc: 'none', neon: CYAN },
-  { name: 'Kluska', plays: 'hi-hats', kind: 'black & tan', coat: '#2a2430', ear: '#17131c', tan: '#c8843c', hair: 'smooth', size: 1, watts: 170, acc: 'shades', neon: CYAN },
-  { name: 'Pączek', plays: 'snare', kind: 'long-haired cream', coat: '#f0d9a8', ear: '#d9b877', hair: 'long', size: 0.95, watts: 190, acc: 'headband', neon: CYAN },
-  { name: 'Pyza', plays: 'arpeggio', kind: 'miniature chocolate', coat: '#6b3d25', ear: '#4a2512', tan: '#b97a45', hair: 'smooth', size: 0.76, watts: 210, acc: 'bow', neon: CYAN },
-  { name: 'Bigos', plays: 'pads', kind: 'wire-haired', coat: '#8b7458', ear: '#6b5640', hair: 'wire', size: 1, watts: 230, acc: 'scarf', neon: CYAN },
-  { name: 'Żurek', plays: 'lead synth', kind: 'silver dapple', coat: '#a3acb6', ear: '#4a4a55', spots: '#34343e', hair: 'smooth', size: 0.95, watts: 250, acc: 'shades', neon: CYAN },
-  { name: 'Kabanos', plays: 'shaker', kind: 'long-haired red', coat: '#a9521a', ear: '#7c3a10', hair: 'long', size: 1.04, watts: 260, acc: 'santa', neon: CYAN },
-  { name: 'Kopytko', plays: 'octave bass', kind: 'miniature isabella', coat: '#b79a86', ear: '#96796a', hair: 'smooth', size: 0.78, watts: 270, acc: 'sweater', neon: CYAN },
-  { name: 'Pierogi', plays: 'bells', kind: 'piebald', coat: '#f7f3ea', ear: '#7a3e10', spots: '#7a3e10', hair: 'smooth', size: 0.97, watts: 290, acc: 'headband', neon: CYAN },
-  { name: 'Sernik', plays: 'tom fills', kind: 'long-haired black', coat: '#2b2533', ear: '#1a1520', tan: '#d09a55', hair: 'long', size: 1, watts: 320, acc: 'crown', neon: CYAN },
-  { name: 'Makowiec', plays: 'second synth', kind: 'wire chocolate dapple', coat: '#70452c', ear: '#472914', spots: '#3a2010', hair: 'wire', size: 0.9, watts: 340, acc: 'santa', neon: CYAN },
-  { name: 'Ogórek', plays: 'cowbell', kind: 'miniature cream', coat: '#f3deb0', ear: '#d6b36c', hair: 'smooth', size: 0.74, watts: 380, acc: 'shades', neon: CYAN },
+  { name: 'Zuzia', plays: 'hi-hats', kind: 'black & tan', coat: '#2a2430', ear: '#17131c', tan: '#c8843c', hair: 'smooth', size: 1, watts: 170, acc: 'shades', neon: CYAN },
+  { name: 'Kluska', plays: 'snare', kind: 'long-haired cream', coat: '#f0d9a8', ear: '#d9b877', hair: 'long', size: 0.95, watts: 190, acc: 'headband', neon: CYAN },
+  { name: 'Tosia', plays: 'arpeggio', kind: 'miniature chocolate', coat: '#6b3d25', ear: '#4a2512', tan: '#b97a45', hair: 'smooth', size: 0.76, watts: 210, acc: 'bow', neon: CYAN },
+  { name: 'Burek', plays: 'pads', kind: 'wire-haired', coat: '#8b7458', ear: '#6b5640', hair: 'wire', size: 1, watts: 230, acc: 'scarf', neon: CYAN },
+  { name: 'Reksio', plays: 'lead synth', kind: 'silver dapple', coat: '#a3acb6', ear: '#4a4a55', spots: '#34343e', hair: 'smooth', size: 0.95, watts: 250, acc: 'shades', neon: CYAN },
+  { name: 'Azor', plays: 'shaker', kind: 'long-haired red', coat: '#a9521a', ear: '#7c3a10', hair: 'long', size: 1.04, watts: 260, acc: 'santa', neon: CYAN },
+  { name: 'Misia', plays: 'octave bass', kind: 'miniature isabella', coat: '#b79a86', ear: '#96796a', hair: 'smooth', size: 0.78, watts: 270, acc: 'sweater', neon: CYAN },
+  { name: 'Fafik', plays: 'bells', kind: 'piebald', coat: '#f7f3ea', ear: '#7a3e10', spots: '#7a3e10', hair: 'smooth', size: 0.97, watts: 290, acc: 'headband', neon: CYAN },
+  { name: 'Saba', plays: 'tom fills', kind: 'long-haired black', coat: '#2b2533', ear: '#1a1520', tan: '#d09a55', hair: 'long', size: 1, watts: 320, acc: 'crown', neon: CYAN },
+  { name: 'Pimpek', plays: 'second synth', kind: 'wire chocolate dapple', coat: '#70452c', ear: '#472914', spots: '#3a2010', hair: 'wire', size: 0.9, watts: 340, acc: 'santa', neon: CYAN },
+  { name: 'Luna', plays: 'cowbell', kind: 'miniature cream', coat: '#f3deb0', ear: '#d6b36c', hair: 'smooth', size: 0.74, watts: 380, acc: 'shades', neon: CYAN },
 ];
 
 function shade(hex: string, f: number): string {
@@ -126,34 +126,37 @@ export function drawDog(c: Ctx, b: Breed, beat: number, seed: number): void {
   c.fillStyle = b.coat;
   c.fill(body);
 
-  c.save();
-  c.clip(body);
-  if (b.spots !== undefined) {
-    const r = rng(seed * 977 + 13);
-    c.fillStyle = b.spots;
-    const piebald = b.kind === 'piebald';
-    for (let i = 0; i < (piebald ? 5 : 16); i++) {
-      const size = piebald ? 12 + r() * 10 : 3 + r() * 6;
-      c.beginPath();
-      c.ellipse(-60 + r() * 120, -50 + bob + r() * 34, size, size * (0.6 + r() * 0.4), r() * 3, 0, TAU);
-      c.fill();
+  // Only dogs with a pattern or a sweater need clipping to the body, which is slow.
+  const patterned = b.spots !== undefined || b.acc === 'sweater';
+  if (patterned) {
+    c.save();
+    c.clip(body);
+    if (b.spots !== undefined) {
+      const r = rng(seed * 977 + 13);
+      c.fillStyle = b.spots;
+      const piebald = b.kind === 'piebald';
+      for (let i = 0; i < (piebald ? 5 : 16); i++) {
+        const size = piebald ? 12 + r() * 10 : 3 + r() * 6;
+        c.beginPath();
+        c.ellipse(-60 + r() * 120, -50 + bob + r() * 34, size, size * (0.6 + r() * 0.4), r() * 3, 0, TAU);
+        c.fill();
+      }
     }
+    if (b.acc === 'sweater') {
+      c.fillStyle = PINK;
+      c.fillRect(-34, -60 + bob, 78, 60);
+      c.fillStyle = CYAN;
+      c.fillRect(-34, -40 + bob, 78, 4);
+      c.fillStyle = YELLOW;
+      c.fillRect(-34, -32 + bob, 78, 3);
+    }
+    c.restore();
   }
-  if (b.acc === 'sweater') {
-    c.fillStyle = PINK;
-    c.fillRect(-34, -60 + bob, 78, 60);
-    c.fillStyle = CYAN;
-    c.fillRect(-34, -40 + bob, 78, 4);
-    c.fillStyle = YELLOW;
-    c.fillRect(-34, -32 + bob, 78, 3);
-  }
-  const belly = c.createLinearGradient(0, -48 + bob, 0, -14 + bob);
-  belly.addColorStop(0, 'rgba(255,170,230,0.16)');
-  belly.addColorStop(0.45, 'rgba(0,0,0,0)');
-  belly.addColorStop(1, 'rgba(0,0,0,0.3)');
-  c.fillStyle = belly;
-  c.fillRect(-70, -60 + bob, 140, 60);
-  c.restore();
+  // A shadow along the belly, kept inside the sausage.
+  c.fillStyle = 'rgba(0,0,0,0.16)';
+  c.beginPath();
+  c.roundRect(-52, -27 + bob, 104, 9, 4.5);
+  c.fill();
 
   if (b.hair === 'long') {
     c.strokeStyle = b.ear;
@@ -316,8 +319,64 @@ export function drawDog(c: Ctx, b: Breed, beat: number, seed: number): void {
   c.restore();
 }
 
-/** Tank half width and the extent above and below the belt, in tank units. */
-export const TANK = { halfWidth: 95, top: -95, bottom: 24 } as const;
+// Gradients are made once and reused: making them for every dog on every frame is slow.
+const gradients = new Map<string, CanvasGradient>();
+function gradient(c: Ctx, key: string, y0: number, y1: number, stops: readonly string[]): CanvasGradient {
+  let g = gradients.get(key);
+  if (g === undefined) {
+    g = c.createLinearGradient(0, y0, 0, y1);
+    stops.forEach((stop, i) => g?.addColorStop(i / (stops.length - 1), stop));
+    gradients.set(key, g);
+  }
+  return g;
+}
+
+/** A neon line without shadowBlur, which is the slowest thing a canvas can do: three strokes instead. */
+export function glow(c: Ctx, colour: string, width: number): void {
+  const alpha = c.globalAlpha;
+  c.strokeStyle = colour;
+  c.lineWidth = width * 3.4;
+  c.globalAlpha = alpha * 0.12;
+  c.stroke();
+  c.lineWidth = width * 2;
+  c.globalAlpha = alpha * 0.25;
+  c.stroke();
+  c.lineWidth = width;
+  c.globalAlpha = alpha;
+  c.stroke();
+}
+
+// The name and the two lines under a tank, drawn once into a picture.
+const LABEL = { width: 280, height: 52, top: 30, detail: 3 } as const;
+const labels = new Map<string, HTMLCanvasElement>();
+function label(b: Breed): HTMLCanvasElement {
+  let picture = labels.get(b.name);
+  if (picture === undefined) {
+    picture = document.createElement('canvas');
+    picture.width = LABEL.width * LABEL.detail;
+    picture.height = LABEL.height * LABEL.detail;
+    const g = picture.getContext('2d');
+    if (g !== null) {
+      g.scale(LABEL.detail, LABEL.detail);
+      g.textAlign = 'center';
+      g.fillStyle = '#fff';
+      g.font = '700 14px system-ui, sans-serif';
+      g.fillText(b.name, LABEL.width / 2, 13);
+      g.fillStyle = 'rgba(235,215,255,0.8)';
+      g.font = '11px system-ui, sans-serif';
+      g.fillText(`${b.kind} · ${b.watts} W`, LABEL.width / 2, 28);
+      g.fillStyle = b.neon;
+      g.font = '600 11px system-ui, sans-serif';
+      g.fillText(`♪ ${b.plays}`, LABEL.width / 2, 43);
+    }
+    labels.set(b.name, picture);
+  }
+  return picture;
+}
+
+/** The tank is wider than the longest dachshund, tail to nose, so nobody pokes through the glass. */
+export const TANK = { halfWidth: 124, top: -95, bottom: 24 } as const;
+const HW = TANK.halfWidth;
 
 /** Origin: the middle of the top of the belt, where the paws land. */
 export function drawTank(c: Ctx, b: Breed, beat: number, seed: number, singing: boolean, dog: number): void {
@@ -328,104 +387,105 @@ export function drawTank(c: Ctx, b: Breed, beat: number, seed: number, singing: 
 
   c.fillStyle = 'rgba(24,10,58,0.82)';
   c.beginPath();
-  c.roundRect(-TANK.halfWidth, TANK.top, TANK.halfWidth * 2, TANK.bottom - TANK.top, 10);
+  c.roundRect(-HW, TANK.top, HW * 2, TANK.bottom - TANK.top, 10);
   c.fill();
 
   // The belt runs at the speed of the paws on it.
-  c.save();
-  c.beginPath();
-  c.roundRect(-86, 0, 172, 13, 6.5);
+  const belt = HW - 9;
   c.fillStyle = '#2b2140';
+  c.beginPath();
+  c.roundRect(-belt, 0, belt * 2, 13, 6.5);
   c.fill();
-  c.clip();
   c.strokeStyle = '#6a58a0';
   c.lineWidth = 2;
   const offset = (run * 18 * b.size) % 12;
-  for (let x = -98; x < 110; x += 12) line(c, x - offset + 4, 1, x - offset, 12);
-  c.restore();
-  for (const x of [-79.5, 79.5]) {
+  c.beginPath();
+  for (let x = -belt + 18; x < belt - 2; x += 12) {
+    c.moveTo(x - offset + 4, 2);
+    c.lineTo(x - offset, 11);
+  }
+  c.stroke();
+  const turn = (-run * 18 * b.size) / 5;
+  for (const x of [-belt + 6.5, belt - 6.5]) {
     c.fillStyle = '#8f7fd0';
     c.beginPath();
     c.arc(x, 6.5, 5, 0, TAU);
     c.fill();
-    const a = (-run * 18 * b.size) / 5;
     c.strokeStyle = '#1b1230';
     c.lineWidth = 1.5;
-    line(c, x - 4 * Math.cos(a), 6.5 - 4 * Math.sin(a), x + 4 * Math.cos(a), 6.5 + 4 * Math.sin(a));
+    line(c, x - 4 * Math.cos(turn), 6.5 - 4 * Math.sin(turn), x + 4 * Math.cos(turn), 6.5 + 4 * Math.sin(turn));
   }
 
+  // Tail to nose, a dachshund is not centred on its paws: shift it so it is centred in the tank.
+  const shift = -15 * b.size;
   if (dog > 0) {
     c.save();
     c.globalAlpha = base * dog;
-    c.translate(-8, 0);
+    c.translate(shift, 0);
     drawDog(c, b, beat, seed);
     c.restore();
   }
 
   // Water up to the belly.
-  c.save();
-  c.beginPath();
-  c.rect(-TANK.halfWidth + 2, TANK.top, TANK.halfWidth * 2 - 4, TANK.bottom - TANK.top - 2);
-  c.clip();
   const level = -27 * Math.min(1, b.size + 0.1);
   const surface = (x: number): number => level + 2 * Math.sin(x * 0.09 + beat * Math.PI + seed) + Math.sin(x * 0.21 - beat * 2);
+  const inner = HW - 2;
   c.beginPath();
-  c.moveTo(-TANK.halfWidth, surface(-TANK.halfWidth));
-  for (let x = -TANK.halfWidth + 6; x <= TANK.halfWidth; x += 6) c.lineTo(x, surface(x));
-  c.lineTo(TANK.halfWidth, TANK.bottom);
-  c.lineTo(-TANK.halfWidth, TANK.bottom);
-  c.closePath();
-  const water = c.createLinearGradient(0, level, 0, TANK.bottom);
-  water.addColorStop(0, 'rgba(70,230,255,0.42)');
-  water.addColorStop(1, 'rgba(40,110,255,0.3)');
-  c.fillStyle = water;
-  c.fill();
+  c.moveTo(-inner, surface(-inner));
+  for (let x = -inner + 8; x < inner; x += 8) c.lineTo(x, surface(x));
+  c.lineTo(inner, surface(inner));
   c.strokeStyle = 'rgba(200,250,255,0.85)';
   c.lineWidth = 1.5;
-  c.beginPath();
-  c.moveTo(-TANK.halfWidth, surface(-TANK.halfWidth));
-  for (let x = -TANK.halfWidth + 6; x <= TANK.halfWidth; x += 6) c.lineTo(x, surface(x));
   c.stroke();
+  c.lineTo(inner, TANK.bottom - 10);
+  c.quadraticCurveTo(inner, TANK.bottom - 1, inner - 10, TANK.bottom - 1);
+  c.lineTo(-inner + 10, TANK.bottom - 1);
+  c.quadraticCurveTo(-inner, TANK.bottom - 1, -inner, TANK.bottom - 10);
+  c.closePath();
+  c.fillStyle = gradient(c, 'water', -27, TANK.bottom, ['rgba(70,230,255,0.42)', 'rgba(40,110,255,0.3)']);
+  c.fill();
 
   c.fillStyle = 'rgba(220,250,255,0.6)';
   const r = rng(seed * 31 + 7);
+  c.beginPath();
   for (let i = 0; i < 6; i++) {
     const period = 2 + r() * 3;
     const rise = (beat / period + r()) % 1;
+    const x = (r() * 2 - 1) * (HW - 14) + 3 * Math.sin(beat + i);
+    const y = 10 + (level - 10) * rise;
+    const size = 1 + r() * 1.8;
+    c.moveTo(x + size, y);
+    c.arc(x, y, size, 0, TAU);
+  }
+  c.fill();
+  // A splash on every step.
+  if (dog > 0) {
+    c.fillStyle = `rgba(220,250,255,${(1 - frac) * 0.9 * dog})`;
     c.beginPath();
-    c.arc(-80 + r() * 160 + 3 * Math.sin(beat + i), 10 + (level - 10) * rise, 1 + r() * 1.8, 0, TAU);
+    for (const paw of [44, -46]) {
+      for (const side of [-1, 1]) {
+        const x = paw * b.size + shift + side * (7 + 12 * frac);
+        const y = level + 3 - 34 * frac * (1 - frac);
+        c.moveTo(x + 1.6, y);
+        c.arc(x, y, 1.6, 0, TAU);
+      }
+    }
     c.fill();
   }
-  // A splash on every step.
-  c.fillStyle = `rgba(220,250,255,${(1 - frac) * 0.9 * dog})`;
-  for (const px of [44 * b.size - 8, -46 * b.size - 8]) {
-    for (const side of [-1, 1]) {
-      c.beginPath();
-      c.arc(px + side * (7 + 12 * frac), level + 3 - 34 * frac * (1 - frac), 1.6, 0, TAU);
-      c.fill();
-    }
-  }
-  c.restore();
 
   // Glass, open at the top.
-  c.save();
-  c.strokeStyle = b.neon;
-  c.shadowColor = b.neon;
-  c.shadowBlur = 10;
-  c.lineWidth = 2.5;
   c.beginPath();
-  c.moveTo(-TANK.halfWidth, TANK.top);
-  c.lineTo(-TANK.halfWidth, TANK.bottom - 12);
-  c.quadraticCurveTo(-TANK.halfWidth, TANK.bottom, -TANK.halfWidth + 12, TANK.bottom);
-  c.lineTo(TANK.halfWidth - 12, TANK.bottom);
-  c.quadraticCurveTo(TANK.halfWidth, TANK.bottom, TANK.halfWidth, TANK.bottom - 12);
-  c.lineTo(TANK.halfWidth, TANK.top);
-  c.stroke();
-  c.restore();
+  c.moveTo(-HW, TANK.top);
+  c.lineTo(-HW, TANK.bottom - 12);
+  c.quadraticCurveTo(-HW, TANK.bottom, -HW + 12, TANK.bottom);
+  c.lineTo(HW - 12, TANK.bottom);
+  c.quadraticCurveTo(HW, TANK.bottom, HW, TANK.bottom - 12);
+  c.lineTo(HW, TANK.top);
+  glow(c, b.neon, 2.5);
   c.strokeStyle = 'rgba(255,255,255,0.16)';
   c.lineWidth = 3;
-  line(c, -84, -84, -70, -70);
-  line(c, -84, -72, -78, -66);
+  line(c, -HW + 11, -84, -HW + 25, -70);
+  line(c, -HW + 11, -72, -HW + 17, -66);
 
   if (singing && dog > 0.5) {
     const cycle = (beat / 2 + seed * 0.37) % 1;
@@ -433,26 +493,18 @@ export function drawTank(c: Ctx, b: Breed, beat: number, seed: number, singing: 
     c.fillStyle = b.neon;
     c.font = '700 18px system-ui, sans-serif';
     c.textAlign = 'center';
-    c.fillText(seed % 2 === 0 ? '♪' : '♫', 66 + 6 * Math.sin(beat * 2 + seed), -100 - 26 * cycle);
+    c.fillText(seed % 2 === 0 ? '♪' : '♫', HW - 26 + 6 * Math.sin(beat * 2 + seed), -100 - 26 * cycle);
     c.globalAlpha = base;
   }
 
-  c.textAlign = 'center';
   if (dog < 0.05) {
+    c.textAlign = 'center';
     c.fillStyle = 'rgba(235,215,255,0.8)';
     c.font = '12px system-ui, sans-serif';
     c.fillText('An empty treadmill. Nothing to power yet.', 0, 46);
     return;
   }
   c.globalAlpha = base * dog;
-  c.fillStyle = '#fff';
-  c.font = '700 14px system-ui, sans-serif';
-  c.fillText(b.name, 0, 43);
-  c.fillStyle = 'rgba(235,215,255,0.8)';
-  c.font = '11px system-ui, sans-serif';
-  c.fillText(`${b.kind} · ${b.watts} W`, 0, 58);
-  c.fillStyle = b.neon;
-  c.font = '600 11px system-ui, sans-serif';
-  c.fillText(`♪ ${b.plays}`, 0, 73);
+  c.drawImage(label(b), -LABEL.width / 2, LABEL.top, LABEL.width, LABEL.height);
   c.globalAlpha = base;
 }

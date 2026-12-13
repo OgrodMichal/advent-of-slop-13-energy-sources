@@ -1,5 +1,5 @@
 import './style.css';
-import { BREEDS, drawTank, type Breed } from './dog';
+import { BREEDS, TANK, drawTank, glow, type Breed } from './dog';
 import { BPM, Music } from './music';
 
 // A day, in order, small things first: everything in it takes personal energy. W stands for woofs.
@@ -59,6 +59,9 @@ const PINK = '#ff2e88';
 const CYAN = '#3df2ff';
 const YELLOW = '#ffe66d';
 const TAU = Math.PI * 2;
+// A tank, the cable beside it and a gap.
+const TANK_BOX = TANK.halfWidth * 2 + 50;
+const CABLE = TANK.halfWidth + 13;
 
 const app = document.querySelector<HTMLElement>('#app');
 if (app === null) throw new Error('Missing #app in index.html');
@@ -94,6 +97,9 @@ let height = 0;
 let horizon = 0;
 let spawnIn = 0;
 let muted = false;
+// 1 is full sharpness. It is lowered when the browser cannot keep up, so the walk stays smooth.
+let quality = 1;
+let slowFrames = 0;
 
 // ---- the day: things are added in order, and taken away from the end ----
 
@@ -179,13 +185,14 @@ function fit(n: number, x0: number, y0: number, w: number, h: number, uw: number
 function resize(): void {
   if (canvas === null) return;
   const box = (canvas.parentElement ?? canvas).getBoundingClientRect();
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const ratio = Math.min(window.devicePixelRatio || 1, 2) * quality;
   width = box.width;
   height = box.height;
   canvas.width = Math.max(1, Math.round(width * ratio));
   canvas.height = Math.max(1, Math.round(height * ratio));
   c.setTransform(ratio, 0, 0, ratio, 0, 0);
   horizon = height * 0.4;
+  renderScenery(ratio);
   // Snap to the new layout instead of gliding there, and repaint now: resizing a canvas clears it.
   for (const item of [...plugs, ...pups]) item.placed = false;
   update(0);
@@ -238,7 +245,7 @@ function update(dt: number): void {
 
   const plugSlots = fit(plugs.length, 10, 6, width - 20, horizon - 26, 128, 106, 1.05);
   plugs.forEach((plug, i) => settle(plug, plugSlots[i], ease));
-  const pupSlots = fit(pups.length, 6, horizon + 16, width - 12, height - horizon - 20, 244, 186, 1.5);
+  const pupSlots = fit(pups.length, 6, horizon + 16, width - 12, height - horizon - 20, TANK_BOX, 186, 1.5);
   pups.forEach((pup, i) => {
     const slot = pupSlots[i];
     // The slot is the middle of the box; the tank's origin is its belt.
@@ -274,64 +281,77 @@ function settle(item: Plug | Pup, slot: Slot | undefined, ease: number): void {
 // ---- drawing ----
 
 const stars = Array.from({ length: 70 }, (_, i) => ({
-  x: (Math.sin(i * 127.1) * 43758.5453) % 1,
-  y: (Math.sin(i * 311.7) * 24634.6345) % 1,
+  x: Math.abs((Math.sin(i * 127.1) * 43758.5453) % 1),
+  y: Math.abs((Math.sin(i * 311.7) * 24634.6345) % 1),
   r: 0.5 + (i % 3) * 0.4,
 }));
 
-function drawBackdrop(beat: number): void {
-  const frac = beat - Math.floor(beat);
-  const pulse = (1 - frac) ** 3;
+// Everything that does not move, the sky, the stars, the sun and the floor, is painted once per size.
+const scenery = document.createElement('canvas');
+function renderScenery(ratio: number): void {
+  scenery.width = Math.max(1, Math.round(width * ratio));
+  scenery.height = Math.max(1, Math.round(height * ratio));
+  const g = scenery.getContext('2d');
+  if (g === null) return;
+  g.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-  const sky = c.createLinearGradient(0, 0, 0, horizon);
+  const sky = g.createLinearGradient(0, 0, 0, horizon);
   sky.addColorStop(0, '#0b0221');
   sky.addColorStop(0.6, '#2a0845');
   sky.addColorStop(1, '#7a1f6e');
-  c.fillStyle = sky;
-  c.fillRect(0, 0, width, horizon);
+  g.fillStyle = sky;
+  g.fillRect(0, 0, width, horizon);
 
+  g.fillStyle = '#fff';
   for (const [i, star] of stars.entries()) {
-    c.globalAlpha = 0.35 + 0.45 * Math.abs(Math.sin(beat * 0.5 + i));
-    c.fillStyle = '#fff';
-    c.beginPath();
-    c.arc(Math.abs(star.x) * width, Math.abs(star.y) * horizon * 0.85, star.r, 0, TAU);
-    c.fill();
+    g.globalAlpha = 0.35 + 0.45 * Math.abs(Math.sin(i));
+    g.beginPath();
+    g.arc(star.x * width, star.y * horizon * 0.85, star.r, 0, TAU);
+    g.fill();
   }
-  c.globalAlpha = 1;
+  g.globalAlpha = 1;
 
-  // The sun, striped, a little bigger on every beat.
-  const radius = Math.min(width * 0.24, horizon * 0.82) * (1 + 0.025 * pulse);
-  c.save();
-  c.beginPath();
-  c.rect(0, horizon - radius, width, radius * 0.5);
+  const radius = Math.min(width * 0.24, horizon * 0.82);
+  g.save();
+  g.beginPath();
+  g.rect(0, horizon - radius - 40, width, radius * 0.5 + 40);
   const step = (radius * 0.5) / 6;
-  for (let i = 0; i < 6; i++) c.rect(0, horizon - radius * 0.5 + i * step, width, step * (0.78 - i * 0.1));
-  c.clip();
-  const sun = c.createLinearGradient(0, horizon - radius, 0, horizon);
+  for (let i = 0; i < 6; i++) g.rect(0, horizon - radius * 0.5 + i * step, width, step * (0.78 - i * 0.1));
+  g.clip();
+  const sun = g.createLinearGradient(0, horizon - radius, 0, horizon);
   sun.addColorStop(0, YELLOW);
   sun.addColorStop(0.55, '#ff8a5c');
   sun.addColorStop(1, PINK);
-  c.fillStyle = sun;
-  c.shadowColor = PINK;
-  c.shadowBlur = 30;
-  c.beginPath();
-  c.arc(width / 2, horizon, radius, Math.PI, TAU);
-  c.fill();
-  c.restore();
+  g.fillStyle = sun;
+  g.shadowColor = PINK;
+  g.shadowBlur = 30;
+  g.beginPath();
+  g.arc(width / 2, horizon, radius, Math.PI, TAU);
+  g.fill();
+  g.restore();
 
-  // The floor: a grid that rolls towards you, one line a beat.
-  const floor = c.createLinearGradient(0, horizon, 0, height);
+  const floor = g.createLinearGradient(0, horizon, 0, height);
   floor.addColorStop(0, '#240742');
   floor.addColorStop(1, '#08010f');
-  c.fillStyle = floor;
-  c.fillRect(0, horizon, width, height - horizon);
+  g.fillStyle = floor;
+  g.fillRect(0, horizon, width, height - horizon);
+  g.strokeStyle = 'rgba(255,46,200,0.3)';
+  g.lineWidth = 1;
+  g.beginPath();
+  for (let i = -14; i <= 14; i++) {
+    g.moveTo(width / 2 + i * width * 0.035, horizon);
+    g.lineTo(width / 2 + i * width * 0.22, height);
+  }
+  g.stroke();
+}
+
+function drawBackdrop(beat: number): void {
+  c.drawImage(scenery, 0, 0, width, height);
+  // The floor rolls towards you, one line a beat.
+  const frac = beat - Math.floor(beat);
   c.strokeStyle = 'rgba(255,46,200,0.3)';
   c.lineWidth = 1;
   c.beginPath();
-  for (let i = -14; i <= 14; i++) {
-    c.moveTo(width / 2 + i * width * 0.035, horizon);
-    c.lineTo(width / 2 + i * width * 0.22, height);
-  }
   for (let k = 0; k < 9; k++) {
     const y = horizon + (height - horizon) * ((k + frac) / 9) ** 2;
     c.moveTo(0, y);
@@ -344,54 +364,42 @@ function drawWires(beat: number): void {
   let left = width / 2;
   let right = width / 2;
   c.save();
-  c.lineWidth = 2.5;
   c.lineJoin = 'round';
   c.setLineDash([10, 8]);
+  c.lineDashOffset = beat * 18;
 
   // From every treadmill up to the bus.
-  c.strokeStyle = CYAN;
-  c.shadowColor = CYAN;
-  c.shadowBlur = 8;
-  c.lineDashOffset = beat * 18;
   for (const pup of pups) {
-    const x = pup.x + 108 * pup.s;
+    const x = pup.x + CABLE * pup.s;
     left = Math.min(left, x);
     right = Math.max(right, x);
     c.globalAlpha = pup.appear;
     c.beginPath();
-    c.moveTo(pup.x + 80 * pup.s, pup.y + 7 * pup.s);
+    c.moveTo(pup.x + (TANK.halfWidth - 15) * pup.s, pup.y + 7 * pup.s);
     c.lineTo(x, pup.y + 7 * pup.s);
     c.lineTo(x, horizon);
-    c.stroke();
+    glow(c, CYAN, 2.5);
   }
 
-  // From the bus up to everything plugged in.
+  // From the bus up to everything in the day.
   for (const plug of plugs) {
     left = Math.min(left, plug.x);
     right = Math.max(right, plug.x);
-    c.strokeStyle = PINK;
-    c.shadowColor = PINK;
     c.globalAlpha = plug.appear * (0.25 + 0.75 * plug.power);
     c.beginPath();
     c.moveTo(plug.x, horizon);
     c.lineTo(plug.x, plug.y + 46 * plug.s);
-    c.stroke();
+    glow(c, PINK, 2.5);
   }
 
   c.globalAlpha = 1;
   c.setLineDash([]);
-  if (right - left < 1) {
-    c.restore();
-    return;
+  if (right - left >= 1) {
+    c.beginPath();
+    c.moveTo(left, horizon);
+    c.lineTo(right, horizon);
+    glow(c, CYAN, 3);
   }
-  c.strokeStyle = CYAN;
-  c.shadowColor = CYAN;
-  c.shadowBlur = 12;
-  c.lineWidth = 3;
-  c.beginPath();
-  c.moveTo(left, horizon);
-  c.lineTo(right, horizon);
-  c.stroke();
   c.restore();
 }
 
@@ -404,44 +412,68 @@ function wrap(label: string): string[] {
   return [label.slice(0, best), label.slice(best + 1)];
 }
 
+// A tile, 116 by 94 around its middle. Text and emoji are slow to draw, so a powered tile is drawn once into a picture.
+const TILE = { width: 136, height: 114, detail: 2 } as const;
+function renderTile(g: CanvasRenderingContext2D, load: Load, power: number, flicker: number): void {
+  const alpha = g.globalAlpha;
+  const waiting = power < 0.5;
+  g.beginPath();
+  g.roundRect(-58, -48, 116, 94, 14);
+  g.fillStyle = 'rgba(12,3,34,0.86)';
+  g.fill();
+  g.globalAlpha = alpha * (0.3 + 0.7 * power);
+  glow(g, PINK, 2);
+
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.globalAlpha = alpha * (waiting ? 0.3 + 0.15 * flicker : 1);
+  g.font = '32px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  g.fillText(load.emoji, 0, -20);
+
+  g.globalAlpha = alpha * (waiting ? 0.55 : 1);
+  g.fillStyle = '#fff';
+  g.font = '600 12px system-ui, sans-serif';
+  const lines = wrap(load.label);
+  lines.forEach((text, i) => g.fillText(text, 0, (lines.length === 1 ? 14 : 8) + i * 13));
+  g.fillStyle = PINK;
+  g.font = '11px system-ui, sans-serif';
+  g.fillText(waiting ? 'waiting for a dog…' : `${load.watts} W`, 0, 36);
+  g.globalAlpha = alpha;
+}
+
+const tiles = new Map<string, HTMLCanvasElement>();
+function tile(load: Load): HTMLCanvasElement {
+  let picture = tiles.get(load.id);
+  if (picture === undefined) {
+    picture = document.createElement('canvas');
+    picture.width = TILE.width * TILE.detail;
+    picture.height = TILE.height * TILE.detail;
+    const g = picture.getContext('2d');
+    if (g !== null) {
+      g.scale(TILE.detail, TILE.detail);
+      g.translate(TILE.width / 2, TILE.height / 2 + 1);
+      renderTile(g, load, 1, 0);
+    }
+    tiles.set(load.id, picture);
+  }
+  return picture;
+}
+
 function drawPlug(plug: Plug, beat: number, index: number): void {
-  const colour = PINK;
   const frac = beat - Math.floor(beat);
-  const waiting = plug.power < 0.5;
+  const grow = plug.s * (0.7 + 0.3 * plug.appear);
   c.save();
   c.translate(plug.x, plug.y);
-  c.scale(plug.s * (0.7 + 0.3 * plug.appear), plug.s * (0.7 + 0.3 * plug.appear));
+  c.scale(grow, grow);
   c.globalAlpha = plug.appear;
-
-  c.beginPath();
-  c.roundRect(-58, -48, 116, 94, 14);
-  c.fillStyle = 'rgba(12,3,34,0.86)';
-  c.fill();
-  c.save();
-  c.strokeStyle = colour;
-  c.lineWidth = 2;
-  c.globalAlpha = plug.appear * (0.3 + 0.7 * plug.power);
-  c.shadowColor = colour;
-  c.shadowBlur = 14 * plug.power;
-  c.stroke();
-  c.restore();
-
-  c.textAlign = 'center';
-  c.textBaseline = 'middle';
-  // Powered things bounce on the beat. Unpowered ones flicker and wait for a dachshund.
-  const bounce = waiting ? 0 : -4 * (1 - frac) ** 2 * (index % 2 === Math.floor(beat) % 2 ? 1 : 0.4);
-  c.globalAlpha = plug.appear * (waiting ? 0.3 + 0.15 * Math.sin(beat * 12) : 1);
-  c.font = '32px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-  c.fillText(plug.load.emoji, 0, -20 + bounce);
-
-  c.globalAlpha = plug.appear * (waiting ? 0.55 : 1);
-  c.fillStyle = '#fff';
-  c.font = '600 12px system-ui, sans-serif';
-  const lines = wrap(plug.load.label);
-  lines.forEach((text, i) => c.fillText(text, 0, (lines.length === 1 ? 14 : 8) + i * 13));
-  c.fillStyle = colour;
-  c.font = '11px system-ui, sans-serif';
-  c.fillText(waiting ? 'waiting for a dog…' : `${plug.load.watts} W`, 0, 36);
+  if (plug.power > 0.97) {
+    // Powered things bounce on the beat.
+    const bounce = -3 * (1 - frac) ** 2 * (index % 2 === Math.floor(beat) % 2 ? 1 : 0.3);
+    c.drawImage(tile(plug.load), -TILE.width / 2, -TILE.height / 2 - 1 + bounce, TILE.width, TILE.height);
+  } else {
+    // Unpowered ones flicker and wait for a dachshund.
+    renderTile(c, plug.load, plug.power, Math.sin(beat * 12));
+  }
   c.restore();
 }
 
@@ -458,7 +490,7 @@ function drawPup(pup: Pup, beat: number): void {
 
 function drawEmptyTreadmill(beat: number): void {
   const lola = BREEDS[0];
-  const slot = fit(1, 6, horizon + 16, width - 12, height - horizon - 20, 244, 186, 1.5)[0];
+  const slot = fit(1, 6, horizon + 16, width - 12, height - horizon - 20, TANK_BOX, 186, 1.5)[0];
   if (lola === undefined || slot === undefined) return;
   c.save();
   c.translate(slot.x, slot.y + 11 * slot.s);
@@ -483,8 +515,16 @@ function drawHud(): void {
 
 let last = performance.now();
 function frame(now: number): void {
-  const dt = Math.min(0.05, (now - last) / 1000);
+  const elapsed = now - last;
+  const dt = Math.min(0.05, elapsed / 1000);
   last = now;
+  // Half a second of frames slower than 30 a second: draw fewer pixels.
+  slowFrames = elapsed > 34 && elapsed < 500 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+  if (slowFrames > 15 && quality > 0.5) {
+    quality = Math.max(0.5, quality - 0.25);
+    slowFrames = 0;
+    resize();
+  }
   update(dt);
   paint(music.beat(now));
   requestAnimationFrame(frame);
@@ -509,6 +549,15 @@ if (demo > 0) {
   for (let i = 0; i < demo; i++) addNext();
   // Skip the entrances, so a screenshot shows everyone at work.
   for (let i = 0; i < 300; i++) update(0.05);
+  // ?bench=1 puts the time one frame takes to paint, in milliseconds, in the title of the page.
+  if (new URLSearchParams(location.search).get('bench') === '1') {
+    const started = performance.now();
+    for (let i = 0; i < 200; i++) {
+      paint(i / 20);
+      c.getImageData(0, 0, 1, 1);
+    }
+    document.title = `${((performance.now() - started) / 200).toFixed(2)} ms a frame`;
+  }
   // ?song=1 also tries to start the song; a browser only allows that where autoplay is allowed.
   if (new URLSearchParams(location.search).get('song') === '1') music.start();
 }

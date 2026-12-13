@@ -32,3 +32,4 @@ pnpm build
 ```
 
 `?demo=N` in the address adds the first N things at once, which is how `public/preview.png` was taken.
+Adding `&bench=1` puts the time one frame takes to paint in the title of the page.
